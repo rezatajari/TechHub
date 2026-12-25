@@ -1,0 +1,114 @@
+@page "/"
+@page "/settings"
+@inject SettingsService SettingsService
+
+<div class="mb-4">
+    <h1 class="h4 mb-1">تنظیمات</h1>
+    <div class="text-body-secondary small">اطلاعات کسب‌وکار، پرداخت و پیش‌فرض‌های فاکتور</div>
+</div>
+
+@if (_saved)
+{
+    <div class="alert alert-success">تنظیمات ذخیره شد.</div>
+}
+
+@if (_errors.Count > 0)
+{
+    <div class="alert alert-danger">
+        <ul class="mb-0">
+            @foreach (var error in _errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+<EditForm Model="@_model" OnSubmit="@Save">
+    <div class="row g-3">
+        <div class="col-12 col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-3">اطلاعات کسب‌وکار</h2>
+
+                    <div class="mb-3">
+                        <label for="brandName" class="form-label">نام کسب‌وکار <span class="text-danger">*</span></label>
+                        <InputText id="brandName" class="form-control" @bind-Value="_model.BrandName" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="ownerName" class="form-label">نام ارائه‌دهنده</label>
+                        <InputText id="ownerName" class="form-control" @bind-Value="_model.OwnerName" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">تلفن</label>
+                        <InputText id="phone" class="form-control" dir="ltr" @bind-Value="_model.Phone" />
+                    </div>
+
+                    <div class="mb-0">
+                        <label for="address" class="form-label">آدرس</label>
+                        <InputTextArea id="address" class="form-control" rows="3" @bind-Value="_model.Address" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-3">اطلاعات پرداخت</h2>
+
+                    <div class="mb-0">
+                        <label for="paymentInfo" class="form-label">شماره کارت / حساب و توضیحات پرداخت</label>
+                        <InputTextArea id="paymentInfo" class="form-control" rows="5" dir="rtl" @bind-Value="_model.PaymentInfo" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mt-3">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-3">پیش‌فرض‌های فاکتور</h2>
+
+                    <div class="mb-3">
+                        <label for="discount" class="form-label">تخفیف پیش‌فرض (ریال)</label>
+                        <InputNumber id="discount" class="form-control" min="0" @bind-Value="_model.DefaultDiscountRial" />
+                    </div>
+
+                    <div class="mb-0">
+                        <label for="note" class="form-label">توضیح پیش‌فرض فاکتور</label>
+                        <InputTextArea id="note" class="form-control" rows="3" @bind-Value="_model.DefaultInvoiceNote" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary px-4">ذخیره</button>
+        <button type="button" class="btn btn-outline-secondary px-3" @onclick="Reload">انصراف</button>
+    </div>
+</EditForm>
+
+@code {
+    private AppSettings _model = new();
+    private bool _saved;
+    private IReadOnlyList<string> _errors = Array.Empty<string>();
+
+    protected override void OnInitialized() => Reload();
+
+    private void Reload()
+    {
+        _model = SettingsService.Get();
+        _saved = false;
+        _errors = Array.Empty<string>();
+    }
+
+    private void Save()
+    {
+        _errors = SettingsService.Save(_model);
+        _saved = _errors.Count == 0;
+        if (_saved)
+            _model = SettingsService.Get();
+    }
+}

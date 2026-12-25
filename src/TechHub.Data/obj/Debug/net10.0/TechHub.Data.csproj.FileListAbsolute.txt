@@ -1,0 +1,14 @@
+C:\Users\GIGA\Desktop\TechHub\src\TechHub.Data\bin\Debug\net10.0\TechHub.Data.deps.json
+C:\Users\GIGA\Desktop\TechHub\src\TechHub.Data\bin\Debug\net10.0\TechHub.Data.dll
+C:\Users\GIGA\Desktop\TechHub\src\TechHub.Data\bin\Debug\net10.0\TechHub.Data.pdb
+C:\Users\GIGA\Desktop\TechHub\src\TechHub.Data\obj\Debug\net10.0\TechHub.Data.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\GIGA\Desktop\TechHub\src\TechHub.Data\obj\Debug\net10.0\TechHub.Data.AssemblyInfoInputs.cache
+C:\Users\GIGA\Desktop\TechHub\src\TechHub.Data\obj\Debug\net10.0\TechHub.Data.AssemblyInfo.cs
+C:\Users\GIGA\Desktop\TechHub\src\TechHub.Data\obj\Debug\net10.0\TechHub.Data.csproj.CoreCompileInputs.cache
+C:\Users\GIGA\Desktop\TechHub\src\TechHub.Data\obj\Debug\net10.0\TechHub.Data.dll
+C:\Users\GIGA\Desktop\TechHub\src\TechHub.Data\obj\Debug\net10.0\refint\TechHub.Data.dll
+C:\Users\GIGA\Desktop\TechHub\src\TechHub.Data\obj\Debug\net10.0\TechHub.Data.pdb
+C:\Users\GIGA\Desktop\TechHub\src\TechHub.Data\obj\Debug\net10.0\ref\TechHub.Data.dll
+C:\Users\GIGA\Desktop\TechHub\src\TechHub.Data\bin\Debug\net10.0\TechHub.Data.runtimeconfig.json
+C:\Users\GIGA\Desktop\TechHub\src\TechHub.Data\obj\Debug\net10.0\TechHub.Data.csproj.AssemblyReference.cache
+C:\Users\GIGA\Desktop\TechHub\src\TechHub.Data\obj\Debug\net10.0\TechHub.Data.genruntimeconfig.cache

@@ -1,0 +1,37 @@
+<div class="d-flex vh-100 bg-body-tertiary">
+    <aside class="app-sidebar bg-white border-end d-flex flex-column p-3">
+        <div class="d-flex align-items-center gap-2 pb-3 mb-3 border-bottom">
+            <div class="brand-mark d-flex align-items-center justify-content-center rounded-3 bg-primary text-white fw-bold">T</div>
+            <div>
+                <div class="fw-bold small">تک‌هاب</div>
+                <div class="text-body-secondary small" dir="ltr">TechHub</div>
+            </div>
+        </div>
+
+        @* Only real pages get a menu item. *@
+        <nav class="app-nav nav flex-column gap-1">
+            <NavLink class="nav-link rounded-3 px-3" href="services" Match="NavLinkMatch.All">
+                سرویس‌ها
+            </NavLink>
+            <NavLink class="nav-link rounded-3 px-3" href="categories" Match="NavLinkMatch.All">
+                دسته‌بندی‌ها
+            </NavLink>
+            <NavLink class="nav-link rounded-3 px-3" href="settings" Match="NavLinkMatch.All">
+                تنظیمات
+            </NavLink>
+        </nav>
+    </aside>
+
+    <div class="d-flex flex-column flex-grow-1 min-w-0">
+        <header class="topbar bg-white border-bottom d-flex align-items-center px-4 fw-semibold small">
+            TechHub
+        </header>
+        <main class="flex-grow-1 p-4 overflow-auto">
+            @ChildContent
+        </main>
+    </div>
+</div>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

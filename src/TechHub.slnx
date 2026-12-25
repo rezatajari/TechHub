@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="TechHub.Data/TechHub.Data.csproj" />
+  <Project Path="TechHub.Desktop/TechHub.Desktop.csproj" />
+  <Project Path="TechHub.UI/TechHub.UI.csproj" />
+</Solution>

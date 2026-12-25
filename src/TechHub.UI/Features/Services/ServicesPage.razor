@@ -1,0 +1,251 @@
+@page "/services"
+@inject ServiceCatalogService ServiceCatalogService
+@inject CategoryService CategoryService
+
+<div class="mb-4">
+    <h1 class="h4 mb-1">سرویس‌ها</h1>
+    <div class="text-body-secondary small">فهرست سرویس‌ها و قیمت پیش‌فرض آن‌ها برای فاکتور</div>
+</div>
+
+@if (_saved)
+{
+    <div class="alert alert-success">ذخیره شد.</div>
+}
+
+@if (_errors.Count > 0)
+{
+    <div class="alert alert-danger">
+        <ul class="mb-0">
+            @foreach (var error in _errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+<div class="row g-3">
+    <div class="col-12 col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h6 fw-bold mb-3">@(_editing ? "ویرایش سرویس" : "سرویس جدید")</h2>
+
+                <EditForm Model="@_form" OnSubmit="@Submit">
+                    <div class="mb-3">
+                        <label for="serviceCode" class="form-label">کد <span class="text-danger">*</span></label>
+                        <InputText id="serviceCode" class="form-control" dir="ltr" @bind-Value="_form.Code" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="serviceName" class="form-label">نام <span class="text-danger">*</span></label>
+                        <InputText id="serviceName" class="form-control" @bind-Value="_form.Name" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="serviceCategory" class="form-label">دسته‌بندی</label>
+                        <select id="serviceCategory" class="form-select" @bind="_categoryId">
+                            <option value="">بدون دسته‌بندی</option>
+                            @foreach (var category in _selectableCategories)
+                            {
+                                <option value="@category.Id">@category.Name</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="serviceDescription" class="form-label">توضیح پیش‌فرض</label>
+                        <InputTextArea id="serviceDescription" class="form-control" rows="2"
+                                       @bind-Value="_form.DefaultDescription" />
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-8">
+                            <label for="servicePrice" class="form-label">قیمت پیش‌فرض (ریال)</label>
+                            <InputNumber id="servicePrice" class="form-control" min="0"
+                                         @bind-Value="_form.DefaultPriceRial" />
+                        </div>
+                        <div class="col-4">
+                            <label for="serviceUnit" class="form-label">واحد</label>
+                            <InputText id="serviceUnit" class="form-control" @bind-Value="_form.Unit" />
+                        </div>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <InputCheckbox id="serviceActive" class="form-check-input" @bind-Value="_form.IsActive" />
+                        <label for="serviceActive" class="form-check-label">فعال</label>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">
+                            @(_editing ? "ذخیره تغییرات" : "افزودن")
+                        </button>
+                        @if (_editing)
+                        {
+                            <button type="button" class="btn btn-outline-secondary" @onclick="CancelEdit">انصراف</button>
+                        }
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h6 fw-bold mb-3">فهرست</h2>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-12 col-sm-7">
+                        <input id="serviceSearch" class="form-control" placeholder="جستجو (کد، نام، توضیح)"
+                               @bind="_search" @bind:event="oninput" @bind:after="LoadList" />
+                    </div>
+                    <div class="col-12 col-sm-5">
+                        <select id="categoryFilter" class="form-select" @bind="_filterCategory"
+                                @bind:after="LoadList">
+                            <option value="">همه دسته‌بندی‌ها</option>
+                            @foreach (var category in CategoryService.GetAll())
+                            {
+                                <option value="@category.Id">@category.Name</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                @if (_services.Count == 0)
+                {
+                    <div class="text-body-secondary small py-3">سرویسی پیدا نشد.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>کد</th>
+                                    <th>نام</th>
+                                    <th>دسته‌بندی</th>
+                                    <th>قیمت (ریال)</th>
+                                    <th>وضعیت</th>
+                                    <th style="width: 170px;">عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var service in _services)
+                                {
+                                    <tr @key="service.Id">
+                                        <td dir="ltr">@service.Code</td>
+                                        <td>@service.Name</td>
+                                        <td>@(service.Category?.Name ?? "—")</td>
+                                        <td>@service.DefaultPriceRial.ToString("N0")</td>
+                                        <td>
+                                            @if (service.IsActive)
+                                            {
+                                                <span class="badge text-bg-success">فعال</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge text-bg-secondary">غیرفعال</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <div class="d-flex gap-1">
+                                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                                        @onclick="() => StartEdit(service)">ویرایش</button>
+                                                <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                        @onclick="() => Toggle(service.Id)">
+                                                    @(service.IsActive ? "غیرفعال" : "فعال")
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private IReadOnlyList<ServiceItem> _services = Array.Empty<ServiceItem>();
+    private IReadOnlyList<Category> _selectableCategories = Array.Empty<Category>();
+    private ServiceItem _form = new();
+    private string _categoryId = string.Empty;
+    private string _search = string.Empty;
+    private string _filterCategory = string.Empty;
+    private bool _editing;
+    private bool _saved;
+    private IReadOnlyList<string> _errors = Array.Empty<string>();
+
+    protected override void OnInitialized() => LoadList();
+
+    private void LoadList()
+    {
+        int? categoryFilter = int.TryParse(_filterCategory, out var id) ? id : null;
+        _services = ServiceCatalogService.GetAll(_search, categoryFilter);
+
+        // Inactive categories are not offered for new services (only keep one already assigned).
+        _selectableCategories = CategoryService.GetAll()
+            .Where(c => c.IsActive || c.Id == _form.CategoryId)
+            .ToList();
+    }
+
+    private void ResetForm()
+    {
+        _form = new ServiceItem();
+        _categoryId = string.Empty;
+        _editing = false;
+    }
+
+    private void Submit()
+    {
+        _form.CategoryId = string.IsNullOrEmpty(_categoryId) ? null : int.Parse(_categoryId);
+        _errors = ServiceCatalogService.Save(_form);
+        _saved = _errors.Count == 0;
+        if (_saved)
+        {
+            ResetForm();
+            LoadList();
+        }
+    }
+
+    private void StartEdit(ServiceItem service)
+    {
+        _form = new ServiceItem
+        {
+            Id = service.Id,
+            Code = service.Code,
+            Name = service.Name,
+            CategoryId = service.CategoryId,
+            DefaultDescription = service.DefaultDescription,
+            DefaultPriceRial = service.DefaultPriceRial,
+            Unit = service.Unit,
+            IsActive = service.IsActive,
+            CreatedAt = service.CreatedAt,
+            UpdatedAt = service.UpdatedAt
+        };
+        _categoryId = service.CategoryId?.ToString() ?? string.Empty;
+        _editing = true;
+        _saved = false;
+        _errors = Array.Empty<string>();
+        LoadList();
+    }
+
+    private void CancelEdit()
+    {
+        ResetForm();
+        _saved = false;
+        _errors = Array.Empty<string>();
+        LoadList();
+    }
+
+    private void Toggle(int id)
+    {
+        ServiceCatalogService.ToggleActive(id);
+        _saved = false;
+        _errors = Array.Empty<string>();
+        LoadList();
+    }
+}

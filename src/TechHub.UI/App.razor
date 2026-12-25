@@ -1,0 +1,12 @@
+<Router AppAssembly="@typeof(App).Assembly">
+    <Found Context="routeData">
+        <MainLayout>
+            <RouteView RouteData="@routeData" />
+        </MainLayout>
+    </Found>
+    <NotFound>
+        <MainLayout>
+            <div class="alert alert-secondary">صفحه پیدا نشد.</div>
+        </MainLayout>
+    </NotFound>
+</Router>

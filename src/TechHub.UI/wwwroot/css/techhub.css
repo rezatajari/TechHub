@@ -1,0 +1,45 @@
+/* Only app-specific theme and shell sizes. Everything else comes from Bootstrap RTL. */
+:root {
+    --bs-body-font-family: "Segoe UI", Tahoma, sans-serif;
+    --bs-body-bg: #f4f7fb;
+    --bs-border-color: #dbe3ee;
+    --bs-primary: #1d4ed8;
+    --bs-primary-rgb: 29, 78, 216;
+    --techhub-sidebar-width: 240px;
+    --techhub-topbar-height: 56px;
+}
+
+.app-sidebar {
+    width: var(--techhub-sidebar-width);
+    flex-shrink: 0;
+}
+
+.topbar {
+    height: var(--techhub-topbar-height);
+    flex-shrink: 0;
+}
+
+.brand-mark {
+    width: 36px;
+    height: 36px;
+    font-size: 15px;
+}
+
+.min-w-0 {
+    min-width: 0;
+}
+
+.app-nav .nav-link {
+    color: var(--bs-body-color);
+    font-size: 0.9rem;
+}
+
+.app-nav .nav-link:hover {
+    background: var(--bs-secondary-bg);
+}
+
+.app-nav .nav-link.active {
+    color: var(--bs-primary);
+    background: rgba(var(--bs-primary-rgb), 0.1);
+    font-weight: 600;
+}
