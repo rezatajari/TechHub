@@ -1,3 +1,0 @@
-﻿<Project>
-  <Import Project="..\build\TechHub.UI.props" />
-</Project>
