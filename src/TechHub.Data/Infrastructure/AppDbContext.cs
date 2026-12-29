@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using TechHub.Data.Features.Categories;
+using TechHub.Data.Features.Customers;
 using TechHub.Data.Features.Services;
 using TechHub.Data.Features.Settings;
 
@@ -14,6 +15,7 @@ public class AppDbContext : DbContext
     public DbSet<AppSettings> Settings => Set<AppSettings>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<ServiceItem> ServiceItems => Set<ServiceItem>();
+    public DbSet<Customer> Customers => Set<Customer>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -48,6 +50,15 @@ public class AppDbContext : DbContext
                   .WithMany()
                   .HasForeignKey(e => e.CategoryId)
                   .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Customer>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.Phone).HasMaxLength(32);
+            entity.Property(e => e.Notes).HasMaxLength(1000);
+            entity.HasIndex(e => e.Name);
         });
     }
 }

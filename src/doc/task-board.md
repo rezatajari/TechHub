@@ -125,17 +125,18 @@ Manage services and prices for invoice use.
 
 ---
 
-## F4 - Customers
+## F4 - Customers (backend done)
 
 ### Goal
 Manage customers and select them in invoices.
 
 ### DB
-- [ ] `Customer` entity/table (Name, Phone, Notes, IsArchived, timestamps)
+- [x] `Customer` entity/table (Name, Phone, Notes, IsArchived, timestamps)
+- [x] Migration `AddCustomers`
 
 ### Logic
-- [ ] `CustomerService` (list/add/edit/archive/search)
-- [ ] Validation (name required, phone format basic check)
+- [x] `CustomerService` (list/add/edit/archive/search)
+- [x] Validation (name required, phone format basic check)
 
 ### UI
 - [ ] `CustomersPage` list + form

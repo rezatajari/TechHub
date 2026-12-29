@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using TechHub.Data.Features.Categories;
+using TechHub.Data.Features.Customers;
 using TechHub.Data.Features.Services;
 using TechHub.Data.Features.Settings;
 using TechHub.Data.Infrastructure;
@@ -24,6 +25,7 @@ public partial class App : Application
         services.AddScoped<SettingsService>();
         services.AddScoped<CategoryService>();
         services.AddScoped<ServiceCatalogService>();
+        services.AddScoped<CustomerService>();
 
         var provider = services.BuildServiceProvider();
 
