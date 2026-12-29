@@ -1,0 +1,102 @@
+name: Release Installer
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to release (for example v0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      EVENT_NAME: ${{ github.event_name }}
+      INPUT_TAG: ${{ inputs.tag }}
+      REF_NAME: ${{ github.ref_name }}
+
+    steps:
+      - name: Resolve release tag
+        shell: pwsh
+        run: |
+          $tag = if ($env:EVENT_NAME -eq "push") { $env:REF_NAME } else { $env:INPUT_TAG }
+          if (-not $tag.StartsWith("v")) { throw "Tag must start with 'v' (for example v0.1.0)." }
+          "RELEASE_TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "APP_VERSION=$($tag.Substring(1))" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Checkout tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Ensure Inno Setup is installed
+        shell: pwsh
+        run: |
+          $found = @(
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
+            "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $found) { choco install innosetup --no-progress -y }
+
+      - name: Build installer
+        shell: pwsh
+        run: .\installer\build.ps1 -Version $env:APP_VERSION
+
+      - name: Smoke test installer
+        shell: pwsh
+        run: |
+          $setup = "artifacts\installer\TechHub-Setup-$env:APP_VERSION.exe"
+          $dir = Join-Path $env:RUNNER_TEMP "TechHubInstallTest"
+          $p = Start-Process -FilePath $setup -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-", "/NOICONS", "/DIR=`"$dir`"") -PassThru -Wait
+          if ($p.ExitCode -ne 0 -or -not (Test-Path "$dir\TechHub.Desktop.exe")) { throw "Silent install test failed." }
+          $u = Start-Process -FilePath "$dir\unins000.exe" -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART") -PassThru -Wait
+          if ($u.ExitCode -ne 0) { throw "Silent uninstall test failed." }
+
+      - name: Upload installer to GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = "Continue"
+          gh release view $env:RELEASE_TAG | Out-Null 2>$null
+          $exists = $LASTEXITCODE -eq 0
+          $ErrorActionPreference = "Stop"
+
+          $setup = (Resolve-Path "artifacts\installer\TechHub-Setup-$env:APP_VERSION.exe").Path
+          $fileName = "TechHub-Setup-$env:APP_VERSION.exe"
+          $hash = (Get-FileHash $setup -Algorithm SHA256).Hash
+          $hashFile = Join-Path $env:RUNNER_TEMP "$fileName.sha256"
+          "$hash  $fileName" | Set-Content -Path $hashFile -Encoding ascii
+
+          if ($exists) {
+            gh release upload $env:RELEASE_TAG $setup $hashFile --clobber
+            if ($LASTEXITCODE -ne 0) { throw "gh release upload failed." }
+
+            $rel = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$env:RELEASE_TAG" | ConvertFrom-Json
+            $bodyText = [regex]::Replace($rel.body, '(?s)\r?\n*### SHA-256.*$', '').TrimEnd()
+            $newBody = "$bodyText`n`n### SHA-256`n`$hash (``$fileName``)"
+            $payload = @{ body = $newBody } | ConvertTo-Json
+            $payloadPath = Join-Path $env:RUNNER_TEMP "release-body.json"
+            $payload | Set-Content -Path $payloadPath -Encoding utf8
+            gh api -X PATCH "repos/$env:GITHUB_REPOSITORY/releases/$($rel.id)" --input $payloadPath | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "Updating release notes failed." }
+          }
+          else {
+            gh release create $env:RELEASE_TAG $setup $hashFile --title "TechHub $env:RELEASE_TAG" --prerelease --generate-notes
+            if ($LASTEXITCODE -ne 0) { throw "gh release create failed." }
+          }
+
+          Write-Host "Published $fileName with SHA-256 $hash"
