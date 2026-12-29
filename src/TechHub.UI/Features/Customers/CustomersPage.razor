@@ -1,0 +1,264 @@
+@page "/customers"
+@inject CustomerService CustomerService
+
+<div class="mb-4">
+    <h1 class="h4 mb-1">مشتری‌ها</h1>
+    <div class="text-body-secondary small">فهرست مشتریان برای انتخاب سریع در فاکتورها</div>
+</div>
+
+@if (!string.IsNullOrEmpty(_successMessage))
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @_successMessage
+        <button type="button" class="btn-close" aria-label="بستن" @onclick="() => _successMessage = string.Empty"></button>
+    </div>
+}
+
+@if (_errors.Count > 0)
+{
+    <div class="alert alert-danger" role="alert">
+        <ul class="mb-0">
+            @foreach (var error in _errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+<div class="row g-3">
+    <div class="col-12 col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h6 fw-bold mb-3">@(_editing ? "ویرایش مشتری" : "مشتری جدید")</h2>
+
+                <EditForm Model="@_form" OnSubmit="@Submit">
+                    <div class="mb-3">
+                        <label for="customerName" class="form-label">نام مشتری <span class="text-danger">*</span></label>
+                        <InputText id="customerName" class="form-control" maxlength="100" @bind-Value="_form.Name" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="customerPhone" class="form-label">شماره تلفن</label>
+                        <InputText id="customerPhone" class="form-control" dir="ltr" inputmode="tel" maxlength="32"
+                                   placeholder="09123456789" @bind-Value="_form.Phone" />
+                        <div class="form-text">اختیاری؛ اعداد فارسی یا انگلیسی</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="customerNotes" class="form-label">یادداشت</label>
+                        <InputTextArea id="customerNotes" class="form-control" rows="4" maxlength="1000"
+                                       @bind-Value="_form.Notes" />
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-primary px-4">
+                            @(_editing ? "ذخیره تغییرات" : "افزودن مشتری")
+                        </button>
+                        @if (_editing)
+                        {
+                            <button type="button" class="btn btn-outline-secondary" @onclick="CancelEdit">انصراف</button>
+                        }
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h2 class="h6 fw-bold mb-0">فهرست مشتری‌ها</h2>
+                    <span class="badge text-bg-light border">@_customers.Count</span>
+                </div>
+
+                <div class="row g-2 align-items-center mb-3">
+                    <div class="col-12 col-md-8">
+                        <input id="customerSearch" class="form-control" placeholder="جستجو در نام، تلفن یا یادداشت"
+                               aria-label="جستجوی مشتری" @bind="_search" @bind:event="oninput" @bind:after="LoadList" />
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="form-check">
+                            <input id="includeArchived" type="checkbox" class="form-check-input"
+                                   @bind="_includeArchived" @bind:after="LoadList" />
+                            <label for="includeArchived" class="form-check-label small">نمایش بایگانی‌شده‌ها</label>
+                        </div>
+                    </div>
+                </div>
+
+                @if (_customers.Count == 0)
+                {
+                    <div class="text-body-secondary small py-3 text-center">
+                        @(string.IsNullOrWhiteSpace(_search) ? "هنوز مشتری‌ای ثبت نشده است." : "مشتری‌ای با این جستجو پیدا نشد.")
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>نام مشتری</th>
+                                    <th>تلفن</th>
+                                    <th>یادداشت</th>
+                                    <th style="width: 120px;">وضعیت</th>
+                                    <th style="width: 175px;">عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var customer in _customers)
+                                {
+                                    <tr @key="customer.Id">
+                                        <td class="fw-semibold">@customer.Name</td>
+                                        <td><span dir="ltr">@(string.IsNullOrEmpty(customer.Phone) ? "—" : customer.Phone)</span></td>
+                                        <td>
+                                            <div class="text-body-secondary text-truncate small"
+                                                 style="max-width: 180px;" title="@customer.Notes">
+                                                @(string.IsNullOrEmpty(customer.Notes) ? "—" : customer.Notes)
+                                            </div>
+                                        </td>
+                                        <td>
+                                            @if (customer.IsArchived)
+                                            {
+                                                <span class="badge text-bg-secondary">بایگانی‌شده</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge text-bg-success">فعال</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <div class="d-flex flex-wrap gap-1">
+                                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                                        @onclick="() => StartEdit(customer)">ویرایش</button>
+                                                @if (!customer.IsArchived)
+                                                {
+                                                    <button type="button" class="btn btn-sm btn-outline-danger"
+                                                            @onclick="() => RequestArchive(customer)">بایگانی</button>
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (_pendingArchive is not null)
+{
+    <div class="modal-backdrop fade show" @onclick="CancelArchive"></div>
+    <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="archiveModalLabel">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="archiveModalLabel">تأیید بایگانی مشتری</h5>
+                    <button type="button" class="btn-close" aria-label="بستن" @onclick="CancelArchive"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-1">آیا از بایگانی مشتری زیر مطمئن هستید؟</p>
+                    <div class="fw-bold">@_pendingArchive.Name</div>
+                    <div class="text-body-secondary small mt-2">اطلاعات مشتری حذف نمی‌شود و فقط از فهرست فعال خارج می‌شود.</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" @onclick="CancelArchive">انصراف</button>
+                    <button type="button" class="btn btn-danger" @onclick="ConfirmArchive">بله، بایگانی شود</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private IReadOnlyList<Customer> _customers = Array.Empty<Customer>();
+    private Customer _form = new();
+    private string _search = string.Empty;
+    private string _successMessage = string.Empty;
+    private bool _includeArchived;
+    private bool _editing;
+    private Customer? _pendingArchive;
+    private IReadOnlyList<string> _errors = Array.Empty<string>();
+
+    protected override void OnInitialized() => LoadList();
+
+    private void LoadList()
+    {
+        _customers = CustomerService.GetAll(_search, _includeArchived);
+    }
+
+    private void Submit()
+    {
+        _errors = CustomerService.Save(_form);
+        if (_errors.Count > 0)
+        {
+            _successMessage = string.Empty;
+            return;
+        }
+
+        _successMessage = _editing ? "تغییرات مشتری ذخیره شد." : "مشتری اضافه شد.";
+        _form = new Customer();
+        _editing = false;
+        LoadList();
+    }
+
+    private void StartEdit(Customer customer)
+    {
+        _form = new Customer
+        {
+            Id = customer.Id,
+            Name = customer.Name,
+            Phone = customer.Phone,
+            Notes = customer.Notes,
+            IsArchived = customer.IsArchived,
+            CreatedAt = customer.CreatedAt,
+            UpdatedAt = customer.UpdatedAt
+        };
+        _editing = true;
+        _successMessage = string.Empty;
+        _errors = Array.Empty<string>();
+    }
+
+    private void CancelEdit()
+    {
+        _form = new Customer();
+        _editing = false;
+        _successMessage = string.Empty;
+        _errors = Array.Empty<string>();
+    }
+
+    private void RequestArchive(Customer customer)
+    {
+        _pendingArchive = customer;
+        _successMessage = string.Empty;
+    }
+
+    private void CancelArchive()
+    {
+        _pendingArchive = null;
+    }
+
+    private void ConfirmArchive()
+    {
+        if (_pendingArchive is null)
+            return;
+
+        var id = _pendingArchive.Id;
+        _pendingArchive = null;
+        CustomerService.Archive(id);
+
+        if (_form.Id == id)
+        {
+            _form = new Customer();
+            _editing = false;
+        }
+
+        _errors = Array.Empty<string>();
+        _successMessage = "مشتری بایگانی شد.";
+        LoadList();
+    }
+}

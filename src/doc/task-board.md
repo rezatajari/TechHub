@@ -125,7 +125,7 @@ Manage services and prices for invoice use.
 
 ---
 
-## F4 - Customers (backend done)
+## F4 - Customers
 
 ### Goal
 Manage customers and select them in invoices.
@@ -139,13 +139,13 @@ Manage customers and select them in invoices.
 - [x] Validation (name required, phone format basic check)
 
 ### UI
-- [ ] `CustomersPage` list + form
-- [ ] Search
-- [ ] Archive/delete confirm
+- [x] `CustomersPage` list + form
+- [x] Search
+- [x] Archive/delete confirm
 
 ### Test
-- [ ] Customer CRUD works
-- [ ] Search works
+- [x] Customer CRUD works
+- [x] Search works
 - [ ] Archived/deleted customer does not break old invoices (snapshot in F5)
 
 ---
