@@ -87,7 +87,7 @@ jobs:
 
             $rel = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$env:RELEASE_TAG" | ConvertFrom-Json
             $bodyText = [regex]::Replace($rel.body, '(?s)\r?\n*### SHA-256.*$', '').TrimEnd()
-            $newBody = "$bodyText`n`n### SHA-256`n`$hash (``$fileName``)"
+            $newBody = "$bodyText`n`n### SHA-256`n``$hash`` (``$fileName``)"
             $payload = @{ body = $newBody } | ConvertTo-Json
             $payloadPath = Join-Path $env:RUNNER_TEMP "release-body.json"
             $payload | Set-Content -Path $payloadPath -Encoding utf8
